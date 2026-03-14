@@ -1,0 +1,64 @@
+# tools-cli
+
+CLI tools collection.
+
+## export-browser-cookies
+
+Export cookies from your local Chromium-based browser into `cookie.json` (Playwright-compatible format).
+
+### Supported browsers
+
+- Comet (alias: `comet`, `perplexity`)
+- Chrome (alias: `chrome`, `google-chrome`)
+- Arc (alias: `arc`)
+- Brave (alias: `brave`)
+- Edge (alias: `edge`)
+
+### Prerequisites
+
+- macOS
+- Go 1.19+
+- Access to macOS Keychain (the first run may show an "Allow" prompt)
+
+### Build
+
+```bash
+cd export-browser-cookies/scripts
+go build -o export-cookies ./export-cookies.go
+```
+
+### Usage
+
+```bash
+cd export-browser-cookies/scripts
+./export-cookies --browser chrome --domain .github.com --profile Default
+```
+
+### Flags
+
+- `--browser`: browser name or alias, default `chrome`
+- `--domain`: comma-separated domain list; when omitted, exports all non-expired cookies
+- `--profile`: browser profile name, default `Default`
+- `--help` / `-h`: show help
+
+### Examples
+
+Export cookies for specific domains:
+
+```bash
+./export-cookies --browser chrome --domain .github.com,.google.com --profile Default
+```
+
+Export all non-expired cookies:
+
+```bash
+./export-cookies --browser chrome
+```
+
+### Output
+- Prints the same JSON content to stdout
+
+### Notes
+
+- Domain filtering matches browser DB `host_key` exactly (usually includes the leading dot, e.g. `.github.com`)
+- If keychain permission is denied, macOS will ask for access again on the next run
