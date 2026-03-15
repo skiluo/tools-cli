@@ -2,14 +2,24 @@
 
 CLI tools collection.
 
+## Current focus
+
+This repository currently focuses on `export-browser-cookies`, a macOS CLI workflow for exporting cookies from Chromium-based browsers and optionally importing them into local automation tools.
+
 ## export-browser-cookies
 
-Export cookies from your local Chromium-based browser into `cookie.json` (Playwright-compatible format).
+### What it does
+
+- Reads non-expired cookies from your local browser profile
+- Decrypts cookie values via macOS Keychain
+- Optionally filters by exact domain (`host_key`)
+- Exports cookies as JSON to stdout
+- Optionally imports cookies into `agent-browser` or `pinchtab`
 
 ### Supported browsers
 
-- Comet (alias: `comet`, `perplexity`)
-- Chrome (alias: `chrome`, `google-chrome`)
+- Comet (aliases: `comet`, `perplexity`)
+- Chrome (aliases: `chrome`, `google-chrome`)
 - Arc (alias: `arc`)
 - Brave (alias: `brave`)
 - Edge (alias: `edge`)
@@ -18,47 +28,69 @@ Export cookies from your local Chromium-based browser into `cookie.json` (Playwr
 
 - macOS
 - Go 1.19+
-- Access to macOS Keychain (the first run may show an "Allow" prompt)
+- Access to macOS Keychain
 
 ### Build
 
 ```bash
 cd export-browser-cookies/scripts
-go build -o export-cookies ./export-cookies.go
+go build -o export-cookies .
 ```
 
-### Usage
+### Command format
 
 ```bash
-cd export-browser-cookies/scripts
-./export-cookies --browser chrome --domain .github.com --profile Default
+./export-cookies [--browser <name>] [--domain <domain1,domain2,...>] [--profile <profile>] [--import-by <target>] [--help]
 ```
 
 ### Flags
 
-- `--browser`: browser name or alias, default `chrome`
-- `--domain`: comma-separated domain list; when omitted, exports all non-expired cookies
-- `--profile`: browser profile name, default `Default`
-- `--help` / `-h`: show help
+- `--browser`: Browser name or alias, default `chrome`
+- `--domain`: Comma-separated domains, exact match on cookie `host_key`
+- `--profile`: Browser profile directory, default `Default`
+- `--import-by`: Import target, supports `agent-browser` and `pinchtab`
+- `--help` / `-h`: Show usage
 
 ### Examples
 
-Export cookies for specific domains:
+Export all non-expired cookies from Chrome:
 
 ```bash
-./export-cookies --browser chrome --domain .github.com,.google.com --profile Default
-```
-
-Export all non-expired cookies:
-
-```bash
+cd export-browser-cookies/scripts
 ./export-cookies --browser chrome
 ```
 
-### Output
-- Prints the same JSON content to stdout
+Export only `.github.com` cookies:
+
+```bash
+./export-cookies --browser chrome --domain .github.com
+```
+
+Export from a non-default profile:
+
+```bash
+./export-cookies --browser edge --profile "Profile 1" --domain .github.com
+```
+
+Export and import into agent-browser:
+
+```bash
+./export-cookies --browser chrome --domain .github.com,github.com --import-by agent-browser
+```
+
+Export and import into pinchtab:
+
+```bash
+./export-cookies --browser chrome --domain .github.com --import-by pinchtab
+```
+
+### Output behavior
+
+- Without `--import-by`: prints cookie JSON array to stdout
+- With `--import-by`: imports cookies and prints per-domain summary to stderr
 
 ### Notes
 
-- Domain filtering matches browser DB `host_key` exactly (usually includes the leading dot, e.g. `.github.com`)
-- If keychain permission is denied, macOS will ask for access again on the next run
+- On first run for a browser, macOS may show a Keychain permission dialog
+- If you need a file artifact, redirect output manually (for example `> cookie.json`)
+- Domain matching is exact, usually including a leading dot such as `.github.com`
